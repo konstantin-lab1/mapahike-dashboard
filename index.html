@@ -4,15 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <title>My hikes</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 :root{--bg:#f7f6f2;--card:#fff;--ink:#22252a;--muted:#6f7480;--line:#e4e2db;--accent:#2f6f5e;
 --p1:#3b6fb6;--p2:#c07a1c;--p3:#b4477a;--p0:#888;--track:#d0402b;
 --fast:#2e8b4e;--norm:#c9a20a;--slow:#e0701f}
-@media (prefers-color-scheme:dark){:root{--bg:#16181b;--card:#1f2226;--ink:#e8e6e1;--muted:#9a9fa8;
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#16181b;--card:#1f2226;--ink:#e8e6e1;--muted:#9a9fa8;
 --line:#30343a;--accent:#6fbfa6;--p1:#7aa7e8;--p2:#e0a650;--p3:#e07aa8;--track:#ff6a4d;
 --fast:#5cc97f;--norm:#e6c440;--slow:#ff9248}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#16181b;--card:#1f2226;--ink:#e8e6e1;--muted:#9a9fa8;
+--line:#30343a;--accent:#6fbfa6;--p1:#7aa7e8;--p2:#e0a650;--p3:#e07aa8;--track:#ff6a4d;
+--fast:#5cc97f;--norm:#e6c440;--slow:#ff9248}
+.themesw{position:fixed;top:12px;right:12px;z-index:1000;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.themesw button{border:0;background:none;color:var(--muted);font:inherit;font-size:.8rem;padding:4px 10px;border-radius:999px;cursor:pointer}
+.themesw button[aria-pressed="true"]{background:var(--accent);color:var(--card)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:960px;margin:0 auto;padding:32px 16px 64px}
@@ -123,6 +130,23 @@ border:1px solid var(--line);border-radius:99px;padding:7px 14px;cursor:pointer;
 </style>
 </head>
 <body>
+<div class="themesw" role="group" aria-label="Theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div>
+<script>
+(function () {
+  var root = document.documentElement, btns = document.querySelectorAll(".themesw button");
+  function show() {
+    var cur = root.getAttribute("data-theme") || "auto";
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-t") === cur);
+  }
+  for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", function () {
+    var t = this.getAttribute("data-t");
+    if (t === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
+    try { if (t === "auto") localStorage.removeItem("theme"); else localStorage.setItem("theme", t); } catch (e) {}
+    show();
+  });
+  show();
+})();
+</script>
 <main>
 <section id="overview">
 <h1>My hikes</h1>
