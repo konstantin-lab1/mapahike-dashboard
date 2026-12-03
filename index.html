@@ -8,18 +8,18 @@
 <title>My hikes</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
-:root{--bg:#f7f6f2;--card:#fff;--ink:#22252a;--muted:#6f7480;--line:#e4e2db;--accent:#2f6f5e;
+:root{--bg:#e9ddc5;--card:#fbf7ef;--ink:#2a2620;--muted:#6f6758;--line:#dccfb3;--accent:#2f6f5e;
 --p1:#3b6fb6;--p2:#c07a1c;--p3:#b4477a;--p0:#888;--track:#d0402b;
---fast:#2e8b4e;--norm:#c9a20a;--slow:#e0701f;--topo:rgba(34,37,42,.075);--topo-x:rgba(34,37,42,.13)}
+--fast:#2e8b4e;--norm:#c9a20a;--slow:#e0701f;--topo:rgba(92,68,32,.065);--topo-x:rgba(92,68,32,.11)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#16181b;--card:#1f2226;--ink:#e8e6e1;--muted:#9a9fa8;
 --line:#30343a;--accent:#6fbfa6;--p1:#7aa7e8;--p2:#e0a650;--p3:#e07aa8;--track:#ff6a4d;
---fast:#5cc97f;--norm:#e6c440;--slow:#ff9248;--topo:rgba(232,230,225,.06);--topo-x:rgba(232,230,225,.11)}}
+--fast:#5cc97f;--norm:#e6c440;--slow:#ff9248;--topo:rgba(232,230,225,.035);--topo-x:rgba(232,230,225,.065)}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#16181b;--card:#1f2226;--ink:#e8e6e1;--muted:#9a9fa8;
 --line:#30343a;--accent:#6fbfa6;--p1:#7aa7e8;--p2:#e0a650;--p3:#e07aa8;--track:#ff6a4d;
---fast:#5cc97f;--norm:#e6c440;--slow:#ff9248;--topo:rgba(232,230,225,.06);--topo-x:rgba(232,230,225,.11)}
+--fast:#5cc97f;--norm:#e6c440;--slow:#ff9248;--topo:rgba(232,230,225,.035);--topo-x:rgba(232,230,225,.065)}
 .topo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .topo g{fill:none;stroke:var(--topo);stroke-width:.8}
-.topo .tx{stroke:var(--topo-x);stroke-width:1.2}
+.topo .tx{stroke:var(--topo-x);stroke-width:1}
 @media print{.topo{display:none}}
 .themesw{position:absolute;top:12px;right:12px;z-index:1000;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
 .themesw button{border:0;background:none;color:var(--muted);font:inherit;font-size:.8rem;padding:4px 10px;border-radius:999px;cursor:pointer}
