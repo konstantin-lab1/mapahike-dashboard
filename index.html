@@ -774,7 +774,8 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
   var REPO = "konstantin-lab1/mapahike-dashboard", FILE = "planned.json";
   var API = "https://api.github.com/repos/" + REPO + "/contents/" + FILE;
   var KEY = "mapahike-planned", TOKEN = "mapahike-github-key";
-  var ICON_OPEN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>', ICON_DEL = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+  var ICON_OPEN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>', ICON_DEL = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>', ICON_EDIT = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/></svg>';
+  var editing = "";   // id плана, который сейчас правится в форме; пусто - форма добавляет новый
   var list = document.getElementById("plan-list"), empty = document.getElementById("plan-empty");
   var form = document.getElementById("plan-form"), addBtn = document.getElementById("plan-add");
   var exp = document.getElementById("plan-export"), bar = document.getElementById("plan-bar");
@@ -932,6 +933,14 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
       a.innerHTML = ICON_OPEN + (/(^|\.)mapy\.(com|cz)$/i.test(m[1]) ? "Open in Mapy.com" : "Open link");
       b.appendChild(a);
     }
+    if (where === "remote" && token() && loaded) {
+      var ed = document.createElement("button");
+      ed.type = "button";
+      ed.className = "btn";
+      ed.setAttribute("data-edit", p.id);
+      ed.innerHTML = ICON_EDIT + "Edit";
+      b.appendChild(ed);
+    }
     if (where === "local" || (token() && loaded)) {
       var d = document.createElement("button");
       d.type = "button";
@@ -963,6 +972,7 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
   }
 
   function closeForms() {
+    editing = "";
     form.reset();
     keyForm.reset();
     form.hidden = keyForm.hidden = true;
@@ -982,13 +992,25 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
     });
   }
 
-  addBtn.addEventListener("click", function () {
+  function openForm(p) {   // p - план для правки или пусто для нового
+    form.reset();
+    editing = p ? p.id : "";
+    if (p) {
+      field(form, "name").value = p.name;
+      field(form, "mapy").value = p.mapy || "";
+      field(form, "date").value = p.date || "";
+      field(form, "notes").value = p.notes || "";
+      var r = form.querySelector('[name=with][value="' + (p["with"] || "") + '"]');
+      if (r) r.checked = true;
+    }
     keyForm.hidden = true;
     form.hidden = false;
     bar.hidden = empty.hidden = true;
     say("");
+    form.scrollIntoView({block: "nearest"});
     field(form, "name").focus();
-  });
+  }
+  addBtn.addEventListener("click", function () { openForm(); });
   document.getElementById("plan-cancel").addEventListener("click", closeForms);
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -997,6 +1019,16 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
              "with": w ? w.value : "", date: field(form, "date").value, notes: field(form, "notes").value.trim(),
              added: new Date().toISOString().slice(0, 10)};
     if (!p.name || busy) return;
+    if (editing) {
+      var id = editing;
+      run(function (items) {   // меняем только поля формы; id и дата добавления остаются
+        return items.map(function (q) {
+          if (q.id !== id) return q;
+          return {id: q.id, name: p.name, mapy: p.mapy, "with": p["with"], date: p.date, notes: p.notes, added: q.added};
+        });
+      }, "Planned: edit " + p.name, closeForms);
+      return;
+    }
     run(function (items) { items.push(p); return items; }, "Planned: add " + p.name, closeForms);
   });
 
@@ -1039,6 +1071,12 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
   });
 
   list.addEventListener("click", function (e) {
+    var eb = e.target.closest("button[data-edit]");
+    if (eb && !busy) {
+      var ep = remote.filter(function (q) { return q.id === eb.getAttribute("data-edit"); })[0];
+      if (ep) openForm(ep);
+      return;
+    }
     var btn = e.target.closest("button[data-del]");
     if (!btn || busy) return;
     var id = btn.getAttribute("data-del");
