@@ -171,6 +171,18 @@ border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .keybtn{margin-left:auto;padding:7px 10px;color:var(--muted)}
 .keybtn .ic{margin-right:0;stroke:var(--muted)}
 .keyhelp{margin:0;font-size:.85rem}
+.pills{display:flex;flex-wrap:wrap;width:max-content;max-width:100%;gap:2px;padding:3px;background:var(--card);border:1px solid var(--line);border-radius:999px}
+.pills button,.pills span{display:block;border:0;background:none;color:var(--muted);font:inherit;font-size:.9rem;padding:5px 14px;border-radius:999px;cursor:pointer}
+.pills button[aria-pressed="true"],.pills input:checked+span{background:var(--accent);color:var(--card)}
+.pills input{position:absolute;opacity:0;width:1px;height:1px}
+.pills label{position:relative}
+.pills input:focus-visible+span,.pills button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.withsel{border:0;margin:0;padding:0;display:grid;gap:4px;min-width:0}
+.withsel legend{padding:0;margin-bottom:4px;font-size:.85rem;color:var(--muted)}
+.withsel .pills{background:var(--bg)}
+.planfilter{margin-top:20px}
+.planfilter[hidden]{display:none}
+.plan h3+.chip{margin:0 0 8px}
 @media (max-width:640px){main{padding-top:60px}.opt{display:none}.big{font-size:1.4rem}h1,.card header h2{font-size:1.6rem}
 .hikes th,.hikes td{padding:10px}.map{height:300px}
 .share .btn{padding:6px 10px;font-size:.85rem}.btn .ic{margin-right:4px}}
@@ -267,11 +279,13 @@ Green: 110% and faster. Yellow: 90-109%. Orange: 89% and slower.">i</span></th><
 </form>
 <form id="plan-form" class="planform" hidden autocomplete="off">
 <label>Name<input name="name" required maxlength="120" placeholder="e.g. Rysy from Popradské pleso"></label>
+<fieldset class="withsel"><legend>With</legend><div class="pills"><label><input type="radio" name="with" value="solo"><span>Solo</span></label><label><input type="radio" name="with" value="friends"><span>Friends</span></label><label><input type="radio" name="with" value="lesia"><span>Lesia</span></label></div></fieldset>
 <label>Mapy.com link<input name="mapy" type="url" inputmode="url" placeholder="https://mapy.com/s/..."></label>
 <label>Notes<textarea name="notes" rows="4" placeholder="Who goes, when, what to check"></textarea></label>
 <div class="btns"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" id="plan-cancel">Cancel</button></div>
 </form>
 <p id="plan-status" class="muted plan-status" role="status" hidden></p>
+<div class="pills planfilter" id="plan-filter" role="group" aria-label="With" hidden><button type="button" data-with="" aria-pressed="true">All</button><button type="button" data-with="solo" aria-pressed="false">Solo</button><button type="button" data-with="friends" aria-pressed="false">Friends</button><button type="button" data-with="lesia" aria-pressed="false">Lesia</button></div>
 <div id="plan-list" class="planlist"></div>
 <p id="plan-empty" class="muted plan-empty" hidden>No planned hikes yet.</p>
 </section>
@@ -763,6 +777,8 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
   var exp = document.getElementById("plan-export"), bar = document.getElementById("plan-bar");
   var move = document.getElementById("plan-move"), status = document.getElementById("plan-status");
   var keyForm = document.getElementById("plan-keyform"), keyDel = document.getElementById("plan-keydel");
+  var WITH = {"solo": ["Solo", "p1"], "friends": ["With friends", "p2"], "lesia": ["With Lesia", "p3"]};   // with -> [подпись, класс цвета], как у профилей походов
+  var filt = document.getElementById("plan-filter"), only = "";   // only - выбранный фильтр With
   var remote = [], loaded = false, busy = false;   // loaded - список с GitHub получен
 
   function get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
@@ -785,7 +801,8 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
   function clean(v) {
     return (Array.isArray(v) ? v : []).filter(function (p) { return p && p.name; }).map(function (p) {
       return {id: String(p.id || ("p" + Math.random().toString(36).slice(2))), name: String(p.name),
-              mapy: String(p.mapy || ""), notes: String(p.notes || ""), added: String(p.added || "")};
+              mapy: String(p.mapy || ""), "with": WITH[p["with"]] ? p["with"] : "",
+              notes: String(p.notes || ""), added: String(p.added || "")};
     });
   }
 
@@ -863,6 +880,12 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
     el.className = "plan";
     h.textContent = p.name;
     el.appendChild(h);
+    if (WITH[p["with"]]) {
+      var c = document.createElement("span");
+      c.className = "chip " + WITH[p["with"]][1];
+      c.textContent = WITH[p["with"]][0];
+      el.appendChild(c);
+    }
     if (where === "local") {
       var t = document.createElement("p");
       t.className = "muted only";
@@ -901,10 +924,13 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
 
   function draw() {
     var own = local(), shared = remote, can = !!token() && loaded;
+    function fits(p) { return !only || p["with"] === only; }
     list.textContent = "";
-    own.slice().reverse().forEach(function (p) { list.appendChild(item(p, "local")); });
-    shared.slice().reverse().forEach(function (p) { list.appendChild(item(p, "remote")); });
-    empty.hidden = !loaded || own.length + shared.length > 0;
+    own.slice().reverse().filter(fits).forEach(function (p) { list.appendChild(item(p, "local")); });
+    shared.slice().reverse().filter(fits).forEach(function (p) { list.appendChild(item(p, "remote")); });
+    filt.hidden = own.length + shared.length === 0;
+    empty.textContent = only && !filt.hidden ? "No planned hikes with this choice." : "No planned hikes yet.";
+    empty.hidden = !loaded || list.childNodes.length > 0;
     addBtn.hidden = !can;
     move.hidden = !can || own.length === 0;
     move.lastChild.textContent = "Move " + own.length + " to GitHub";
@@ -943,8 +969,10 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
   document.getElementById("plan-cancel").addEventListener("click", closeForms);
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    var w = form.querySelector("[name=with]:checked");
     var p = {id: "p" + Date.now(), name: field(form, "name").value.trim(), mapy: field(form, "mapy").value.trim(),
-             notes: field(form, "notes").value.trim(), added: new Date().toISOString().slice(0, 10)};
+             "with": w ? w.value : "", notes: field(form, "notes").value.trim(),
+             added: new Date().toISOString().slice(0, 10)};
     if (!p.name || busy) return;
     run(function (items) { items.push(p); return items; }, "Planned: add " + p.name, closeForms);
   });
@@ -1002,9 +1030,16 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
     if (!p || !confirm("Delete “" + p.name + "” from planned hikes?")) return;
     run(function (items) { return items.filter(function (q) { return q.id !== id; }); }, "Planned: delete " + p.name);
   });
+  filt.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-with]");
+    if (!b) return;
+    only = b.getAttribute("data-with");
+    filt.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    draw();
+  });
   exp.addEventListener("click", function () {
     var rows = local().map(function (p) {
-      return {name: p.name, mapy: p.mapy || "", notes: p.notes || "", added: p.added || ""};
+      return {name: p.name, mapy: p.mapy || "", "with": p["with"] || "", notes: p.notes || "", added: p.added || ""};
     });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(rows, 0, 2) + "\n"], {type: "application/json"}));
