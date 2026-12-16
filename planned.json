@@ -5,6 +5,7 @@
     "mapy": "https://mapy.com/en/turisticka?planovani-trasy&rc=9ul4FxTqlL9uaGexTxtI3hEiaGjIqgl49ukxlxTqoI&rs=pubt&rs=osm&rs=coor&rs=osm&rs=coor&ri=26147882&ri=136315070&ri=&ri=1067191111&ri=&mrp=%7B%22c%22%3A132%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rut=1&rbf=alf&x=20.2236862&y=49.2150746&z=14.748",
     "with": "friends",
     "date": "",
+    "end": "",
     "notes": "С июня. Ночевка в хате над зеленым плесом. спальники по идее не нужны",
     "added": "2026-12-04"
   },
@@ -14,6 +15,7 @@
     "mapy": "https://mapy.com/en/turisticka?planovani-trasy&rc=99VJQx8RD11Dxx8EVaeOAhohd3XxTyUz99VJQx8RD1&rs=osm&rs=osm&rs=osm&rs=osm&rs=osm&ri=1085846953&ri=137908002&ri=11784676&ri=148659388&ri=1085846953&mrp=%7B%22c%22%3A132%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rbf=alf&x=19.7830210&y=49.2232450&z=14.707",
     "with": "friends",
     "date": "2027-02-12",
+    "end": "",
     "notes": "хотелось бы зимой, но день короткий для такого похода",
     "added": "2026-12-05"
   },
@@ -23,6 +25,7 @@
     "mapy": "https://mapy.com/en/turisticka?planovani-trasy&rc=99.UOx88yLdILx82BLidBx8897&rs=coor&rs=osm&rs=osm&ri=&ri=11790793&ri=1057254382&mrp=%7B%22c%22%3A132%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rbf=alf&x=20.0347281&y=49.2869848&z=18&drawer=1",
     "with": "lesia",
     "date": "2027-05-28",
+    "end": "",
     "notes": "",
     "added": "2026-12-05"
   },
@@ -32,6 +35,7 @@
     "mapy": "https://mapy.com/en/turisticka?planovani-trasy&rc=9ucK0xVgn09uiN8xVZxq9ucKFxVgmt&rs=osm&rs=osm&rs=osm&ri=1177613582&ri=6361179&ri=1177613582&mrp=%7B%22c%22%3A132%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rbf=alf&x=20.2422185&y=49.6683939&z=14.5&drawer=1",
     "with": "lesia",
     "date": "2027-03-19",
+    "end": "",
     "notes": "",
     "added": "2026-12-05"
   },
@@ -41,6 +45,7 @@
     "mapy": "https://mapy.com/en/turisticka?planovani-trasy&rc=9uCwcxU5TZ9uK4fxUr.ZesBbLb9uBlf18ehOdhi5&rs=coor&rs=osm&rs=osm&rs=osm&rs=osm&ri=&ri=6304182&ri=1109964877&ri=1041359872&ri=1059644471&mrp=%7B%22c%22%3A132%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rbf=alf&x=20.0726703&y=49.5148967&z=14.5&drawer=1",
     "with": "lesia",
     "date": "2027-04-29",
+    "end": "",
     "notes": "",
     "added": "2026-12-05"
   },
@@ -50,6 +55,7 @@
     "mapy": "https://mapy.com/en/turisticka?planovani-trasy&rc=9ure.xUmqQh0AxUb1Qeo3xUmjB&rs=osm&rs=osm&rs=osm&ri=1251119446&ri=1291419184&ri=12404014&mrp=%7B%22c%22%3A132%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rbf=alf&x=20.3313160&y=49.5123646&z=14&drawer=1",
     "with": "lesia",
     "date": "2027-07-16",
+    "end": "",
     "notes": "",
     "added": "2026-12-05"
   },
@@ -59,7 +65,18 @@
     "mapy": "https://mapy.com/en/turisticka?planovani-trasy&rc=9vXjYxUD4KhQ1x8vpZd-OinD5OBkjK&rs=osm&rs=osm&rs=osm&rs=pubt&ri=1129315013&ri=1045491963&ri=1290917924&ri=31506701&mrp=%7B%22c%22%3A132%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rbf=alf&x=20.5468726&y=49.3950974&z=15.5&drawer=1",
     "with": "lesia",
     "date": "2027-04-16",
+    "end": "",
     "notes": "",
     "added": "2026-12-05"
+  },
+  {
+    "id": "p1797452515788",
+    "name": "Sunrise at 3 korony",
+    "mapy": "https://mapy.com/en/turisticka?planovani-trasy&rc=9vCcXxUCFWND6ahp1k2Qewsepae9Vh9VgV0bG3&rs=osm&rs=osm&rs=coor&rs=osm&rs=osm&rs=osm&ri=148661152&ri=107323868&ri=&ri=6708088&ri=112176617&ri=94192130&mrp=%7B%22c%22%3A132%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rbf=alf&x=20.4097223&y=49.4055700&z=15&drawer=1",
+    "with": "friends",
+    "date": "2026-12-25",
+    "end": "2026-12-26",
+    "notes": "Фонарики и термосы!",
+    "added": "2026-12-16"
   }
 ]
