@@ -186,9 +186,26 @@ border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .plan .when{margin:-2px 0 8px;font-size:.95rem}
 .dateinp{position:relative;display:block}
 .datefield .dmy{padding-right:44px;min-height:2.6em;font-variant-numeric:tabular-nums}
-.calbtn{position:absolute;top:0;right:0;bottom:0;width:42px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.calbtn input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
-.calbtn input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.calbtn{position:absolute;top:0;right:0;bottom:0;width:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+background:none;border:0;padding:0;border-radius:10px}
+.calbtn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.picker{position:absolute;top:100%;left:0;z-index:60;margin-top:6px;width:272px;background:var(--card);color:var(--ink);
+border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.picker.right{left:auto;right:0}
+.picker[hidden]{display:none}
+.pkhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.pkhead strong{font-size:.95rem;font-weight:650}
+.picker .calw{display:grid;grid-template-columns:repeat(7,1fr)}
+.picker .calw span{font-size:.7rem;color:var(--muted);text-align:center;line-height:1.8}
+.pkdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.pkdays button{aspect-ratio:1;border:0;background:none;color:var(--ink);font:inherit;font-size:.85rem;border-radius:50%;cursor:pointer;
+font-variant-numeric:tabular-nums;padding:0}
+.pkdays button:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.pkdays button.before{color:var(--muted);opacity:.5}
+.pkdays button.today{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.pkdays button.sel{background:var(--accent);color:var(--card);font-weight:650;text-decoration:none}
+.pkfoot{margin-top:8px;justify-content:flex-end}
+.pkfoot .btn{padding:4px 12px;font-size:.85rem}
 .dmy:invalid{outline:2px solid var(--slow);outline-offset:-1px}
 .dates{display:flex;flex-wrap:wrap;gap:8px 14px}
 .dates .datefield{flex:1 1 130px;max-width:220px;min-width:0}
@@ -335,7 +352,7 @@ Green: 110% and faster. Yellow: 90-109%. Orange: 89% and slower.">i</span></th><
 <form id="plan-form" class="planform" hidden autocomplete="off">
 <label>Name<input name="name" required maxlength="120" placeholder="e.g. Rysy from Popradské pleso"></label>
 <fieldset class="withsel"><legend>With</legend><div class="pills"><label><input type="radio" name="with" value="solo"><span>Solo</span></label><label><input type="radio" name="with" value="friends"><span>Friends</span></label><label><input type="radio" name="with" value="lesia"><span>Lesia</span></label></div></fieldset>
-<div class="dates"><label class="datefield">Start date<span class="dateinp"><input type="text" class="dmy" data-for="date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"><span class="calbtn" title="Pick a date"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><input name="date" type="date" min="2020-01-01" max="2100-12-31" tabindex="-1" aria-label="Start date"></span></span></label><label class="datefield">End date<span class="dateinp"><input type="text" class="dmy" data-for="end" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"><span class="calbtn" title="Pick a date"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><input name="end" type="date" min="2020-01-01" max="2100-12-31" tabindex="-1" aria-label="End date"></span></span></label></div>
+<div class="dates"><label class="datefield">Start date<span class="dateinp"><input type="text" class="dmy" data-for="date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"><button type="button" class="calbtn" data-cal="date" aria-label="Pick a date" title="Pick a date"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button><input name="date" type="date" hidden tabindex="-1"></span></label><label class="datefield">End date<span class="dateinp"><input type="text" class="dmy" data-for="end" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"><button type="button" class="calbtn" data-cal="end" aria-label="Pick a date" title="Pick a date"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button><input name="end" type="date" hidden tabindex="-1"></span></label></div>
 <label>Mapy.com link<input name="mapy" type="url" inputmode="url" placeholder="https://mapy.com/s/..."></label>
 <label>Notes<textarea name="notes" rows="4" placeholder="Who goes, when, what to check"></textarea></label>
 <div class="btns"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" id="plan-cancel">Cancel</button></div>
@@ -1255,10 +1272,111 @@ Example: 12 km, +900 m, −900 m → distance 3.0 h, climb 3.0 + 1.8 = 4.8 h →
       nat.value = iso || "";
       t.setCustomValidity(!v.trim() || iso ? "" : "Date as dd/mm/yyyy, e.g. 05/03/2027");
     });
-    nat.addEventListener("change", function () { t.value = dmyOf(nat.value); t.setCustomValidity(""); });
-    nat.addEventListener("click", function () { try { nat.showPicker(); } catch (e) {} });
   });
   form.addEventListener("reset", function () { setTimeout(syncDates, 0); });
+
+  // Свой выбор даты: месяц с понедельника (Кос, 2027-01-01). Встроенный календарь браузера
+  // начинает неделю по языку системы (у английского - с воскресенья), поэтому его не используем.
+  var pick = document.createElement("div"), pickFor = 0, pickMonth = 0;
+  pick.className = "picker";
+  pick.hidden = true;
+  pick.setAttribute("role", "dialog");
+  pick.setAttribute("aria-label", "Pick a date");
+  function closePick() { pick.hidden = true; pickFor = 0; }
+  function drawPick() {
+    var nat = field(form, pickFor), sel = nat.value, start = pickFor === "end" ? field(form, "date").value : "";
+    var y = pickMonth.getFullYear(), m = pickMonth.getMonth(), n = new Date(y, m + 1, 0).getDate(), today = iso(new Date());
+    pick.textContent = "";
+    var head = document.createElement("div"), title = document.createElement("strong");
+    head.className = "pkhead";
+    [["‹", -1, "Previous month"], ["›", 1, "Next month"]].forEach(function (a, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn calnav";
+      b.textContent = a[0];
+      b.setAttribute("aria-label", a[2]);
+      b.setAttribute("data-mv", a[1]);
+      head.appendChild(b);
+      if (!i) head.appendChild(title);
+    });
+    title.textContent = FULL[m] + " " + y;
+    pick.appendChild(head);
+    var wk = document.createElement("div"), days = document.createElement("div");
+    wk.className = "calw";
+    ["M", "T", "W", "T", "F", "S", "S"].forEach(function (x) {
+      var s = document.createElement("span");
+      s.textContent = x;
+      wk.appendChild(s);
+    });
+    days.className = "pkdays";
+    for (var k = (new Date(y, m, 1, 12).getDay() + 6) % 7; k > 0; k--) days.appendChild(document.createElement("span"));
+    for (var d = 1; d <= n; d++) {
+      var key = iso(new Date(y, m, d, 12)), b = document.createElement("button");
+      b.type = "button";
+      b.textContent = d;
+      b.setAttribute("data-pick", key);
+      b.setAttribute("aria-label", longDate(key));
+      if (key === sel) b.className = "sel";
+      else if (start && key < start) b.className = "before";   // последний день раньше первого не бывает
+      if (key === today) b.className += " today";
+      days.appendChild(b);
+    }
+    pick.appendChild(wk);
+    pick.appendChild(days);
+    var foot = document.createElement("div");
+    foot.className = "btns pkfoot";
+    [["Today", "today"], ["Clear", "clear"]].forEach(function (a) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn";
+      b.textContent = a[0];
+      b.setAttribute("data-act", a[1]);
+      foot.appendChild(b);
+    });
+    pick.appendChild(foot);
+  }
+  function openPick(btn) {
+    var name = btn.getAttribute("data-cal");
+    if (pickFor === name) { closePick(); return; }
+    var v = field(form, name).value || (name === "end" && field(form, "date").value) || iso(new Date());
+    pickFor = name;
+    pickMonth = new Date(+v.slice(0, 4), v.slice(5, 7) - 1, 1, 12);
+    btn.parentNode.appendChild(pick);
+    drawPick();
+    pick.hidden = false;
+    pick.classList.remove("right");
+    var r = pick.getBoundingClientRect();
+    if (r.right > document.documentElement.clientWidth - 8) pick.classList.add("right");
+  }
+  function setDate(name, v) {
+    field(form, name).value = v;
+    syncDates();
+  }
+  pick.addEventListener("click", function (e) {
+    e.preventDefault();   // внутри label: не отдавать клик текстовому полю
+    e.stopPropagation();  // содержимое перерисовывается: клик не должен считаться кликом снаружи
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.hasAttribute("data-mv")) {
+      pickMonth = new Date(pickMonth.getFullYear(), pickMonth.getMonth() + +b.getAttribute("data-mv"), 1, 12);
+      drawPick();
+      return;
+    }
+    var act = b.getAttribute("data-act"), name = pickFor;
+    if (b.hasAttribute("data-pick")) setDate(name, b.getAttribute("data-pick"));
+    else if (act === "today") setDate(name, iso(new Date()));
+    else if (act === "clear") setDate(name, "");
+    closePick();
+  });
+  form.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-cal]");
+    if (b) { e.preventDefault(); openPick(b); }
+  });
+  document.addEventListener("click", function (e) {
+    if (pickFor && !pick.contains(e.target) && !e.target.closest("button[data-cal]")) closePick();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && pickFor) closePick(); });
+  form.addEventListener("reset", closePick);
 
   function openForm(p) {   // p - план для правки или пусто для нового
     form.reset();
